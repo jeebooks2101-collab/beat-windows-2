@@ -1,0 +1,43 @@
+name: Build Beats Native
+
+on:
+  push:
+    paths:
+      - "beats-native/**"
+      - ".github/workflows/beats-native.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: beats-native
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@1.95.0
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: beats-native
+
+      - name: Run tests
+        run: cargo test
+
+      - name: Build release exe
+        run: cargo build --release
+
+      - name: Show exe size
+        run: (Get-Item target\release\beats-native.exe).Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beats-native-exe
+          path: beats-native/target/release/beats-native.exe
+          if-no-files-found: error
+          retention-days: 30

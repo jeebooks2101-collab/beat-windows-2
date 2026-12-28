@@ -1,0 +1,43 @@
+[package]
+name = "beats-native"
+version = "0.1.0"
+edition = "2021"
+description = "Beats — Native Rust + Slint offline desktop music player (Milestone 1 playback prototype)"
+license = "LicenseRef-Slint-Royalty-free-2.0 OR GPL-3.0-only"
+
+[dependencies]
+# Slint UI (GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0)
+# Requires Rust >= 1.95. Uses femtovg + software fallback; no WebView2, no browser engine.
+slint = { version = "=1.19.1", default-features = false, features = [
+    "std",
+    "backend-winit",
+    "renderer-femtovg",
+    "renderer-software",
+    "compat-1-2",
+] }
+
+# Audio decoding & playback (MIT OR Apache-2.0; Symphonia backend MPL-2.0; cpal Apache-2.0)
+# Decodes mp3, flac, wav, ogg (vorbis), m4a (aac). Recording feature disabled.
+# Opus is NOT supported in Symphonia 0.6.1 without an external libopus adapter.
+rodio = { version = "=0.23.0", default-features = false, features = [
+    "playback",
+    "flac",
+    "mp3",
+    "mp4",
+    "vorbis",
+    "wav",
+    "dither",
+] }
+
+# Native OS file dialog (MIT)
+rfd = "=0.18.0"
+
+[build-dependencies]
+slint-build = "=1.19.1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

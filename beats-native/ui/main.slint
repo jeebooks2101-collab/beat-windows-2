@@ -1,0 +1,266 @@
+import { AboutSlint, Button, Slider } from "std-widgets.slint";
+
+export component MainWindow inherits Window {
+    title: "Beats — Playback Prototype";
+    preferred-width: 680px;
+    preferred-height: 400px;
+    min-width: 520px;
+    min-height: 340px;
+    background: #0c0d10;
+
+    in-out property <string> file-name: "No file loaded";
+    in-out property <string> status-text: "Choose an audio file (.mp3, .flac, .wav, .ogg, .m4a)";
+    in-out property <string> error-text: "";
+    in-out property <bool> has-track: false;
+    in-out property <bool> is-playing: false;
+    in-out property <float> elapsed-secs: 0;
+    in-out property <float> duration-secs: 0;
+    in-out property <string> elapsed-label: "00:00";
+    in-out property <string> duration-label: "00:00";
+    in-out property <float> volume: 0.72;
+    in-out property <string> volume-label: "72%";
+    in-out property <bool> show-about: false;
+
+    callback open-file();
+    callback toggle-play();
+    callback stop-playback();
+    callback seek-to(float);
+    callback set-volume(float);
+
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        background: #0c0d10;
+
+        VerticalLayout {
+            padding: 24px;
+            spacing: 16px;
+
+            // Header row
+            HorizontalLayout {
+                alignment: space-between;
+                spacing: 12px;
+
+                HorizontalLayout {
+                    spacing: 10px;
+                    alignment: start;
+
+                    Rectangle {
+                        width: 10px;
+                        height: 10px;
+                        y: 6px;
+                        border-radius: 5px;
+                        background: #ef5a44;
+                    }
+
+                    Text {
+                        text: "Beats";
+                        color: #f4f5f7;
+                        font-size: 18px;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                    }
+
+                    Text {
+                        text: "Native prototype";
+                        color: #7e8494;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 8px;
+
+                    Button {
+                        text: root.show-about ? "Close About" : "About";
+                        clicked => {
+                            root.show-about = !root.show-about;
+                        }
+                    }
+
+                    Button {
+                        text: "Open Audio File";
+                        primary: true;
+                        clicked => {
+                            root.open-file();
+                        }
+                    }
+                }
+            }
+
+            // About Slint panel (satisfies LicenseRef-Slint-Royalty-free-2.0 attribution)
+            if root.show-about: Rectangle {
+                background: #17181d;
+                border-radius: 14px;
+                border-width: 1px;
+                border-color: rgba(255, 255, 255, 0.08);
+
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 8px;
+                    alignment: center;
+
+                    Text {
+                        text: "Beats — Offline Rust + Slint Audio Player";
+                        color: #f4f5f7;
+                        font-size: 13px;
+                        font-weight: 600;
+                        horizontal-alignment: center;
+                    }
+
+                    AboutSlint {
+                        preferred-height: 120px;
+                    }
+                }
+            }
+
+            // Main playback card
+            if !root.show-about: Rectangle {
+                vertical-stretch: 1;
+                background: #17181d;
+                border-radius: 16px;
+                border-width: 1px;
+                border-color: rgba(255, 255, 255, 0.075);
+
+                VerticalLayout {
+                    padding: 24px;
+                    spacing: 16px;
+                    alignment: center;
+
+                    // File name & status
+                    VerticalLayout {
+                        spacing: 6px;
+
+                        Text {
+                            text: root.file-name;
+                            color: #f4f5f7;
+                            font-size: 20px;
+                            font-weight: 700;
+                            overflow: elide;
+                        }
+
+                        Text {
+                            text: root.status-text;
+                            color: #7e8494;
+                            font-size: 12px;
+                            overflow: elide;
+                        }
+                    }
+
+                    // Inline error banner (e.g. Opus not supported yet)
+                    if root.error-text != "": Rectangle {
+                        background: #2b1518;
+                        border-radius: 10px;
+                        border-width: 1px;
+                        border-color: #ef5a44;
+
+                        HorizontalLayout {
+                            padding-left: 12px;
+                            padding-right: 12px;
+                            padding-top: 8px;
+                            padding-bottom: 8px;
+
+                            Text {
+                                text: root.error-text;
+                                color: #ffb3a8;
+                                font-size: 12px;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+
+                    // Seek slider + timestamps
+                    VerticalLayout {
+                        spacing: 4px;
+
+                        Slider {
+                            enabled: root.has-track && root.duration-secs > 0;
+                            minimum: 0;
+                            maximum: root.duration-secs > 0 ? root.duration-secs : 1;
+                            value: root.elapsed-secs;
+                            released(val) => {
+                                root.seek-to(val);
+                            }
+                        }
+
+                        HorizontalLayout {
+                            alignment: space-between;
+
+                            Text {
+                                text: root.elapsed-label;
+                                color: #b4b9c4;
+                                font-size: 12px;
+                            }
+
+                            Text {
+                                text: root.duration-label;
+                                color: #7e8494;
+                                font-size: 12px;
+                            }
+                        }
+                    }
+
+                    // Transport & volume row
+                    HorizontalLayout {
+                        alignment: space-between;
+                        spacing: 16px;
+
+                        HorizontalLayout {
+                            spacing: 10px;
+
+                            Button {
+                                text: root.is-playing ? "Pause" : "Play";
+                                enabled: root.has-track;
+                                primary: root.has-track;
+                                clicked => {
+                                    root.toggle-play();
+                                }
+                            }
+
+                            Button {
+                                text: "Stop";
+                                enabled: root.has-track;
+                                clicked => {
+                                    root.stop-playback();
+                                }
+                            }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 8px;
+                            alignment: end;
+
+                            Text {
+                                text: "Volume";
+                                color: #b4b9c4;
+                                font-size: 12px;
+                                vertical-alignment: center;
+                            }
+
+                            Slider {
+                                preferred-width: 130px;
+                                minimum: 0;
+                                maximum: 1;
+                                step: 0.01;
+                                value: root.volume;
+                                changed(val) => {
+                                    root.set-volume(val);
+                                }
+                            }
+
+                            Text {
+                                text: root.volume-label;
+                                color: #b4b9c4;
+                                font-size: 12px;
+                                min-width: 36px;
+                                horizontal-alignment: right;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
