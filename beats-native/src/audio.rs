@@ -232,7 +232,9 @@ mod tests {
     #[test]
     fn reports_opus_as_not_supported_yet() {
         let p = manifest_dir().join("tests/fixtures/07 - Sample Opus.opus");
-        let err = open_decoder(&p).expect_err("opus should report not supported yet");
+        let err = open_decoder(&p)
+            .err()
+            .expect("opus should report not supported yet");
         assert!(
             err.to_lowercase().contains("not supported yet"),
             "unexpected opus error message: {err}"
