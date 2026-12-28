@@ -1,0 +1,3 @@
+Plain text lyrics without any timestamps.
+This file must be rejected by the Bug 6 importer.
+No bracketed timestamps appear anywhere here.

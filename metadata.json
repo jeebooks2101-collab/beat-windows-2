@@ -1,0 +1,8 @@
+{
+  "name": "Remix Beats WINDOWS 28 DEC LITER",
+  "description": "An offline desktop music player with synced lyrics editing, virtualized library views, wavy seek bar, and local folder scanning.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
